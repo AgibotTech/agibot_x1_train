@@ -14,29 +14,31 @@ This project is about the reinforcement learning training code used by AgiBot X1
    - `conda install pytorch==1.13.1 torchvision==0.14.1 torchaudio==0.13.1 pytorch-cuda=11.7 -c pytorch -c nvidia`
 3. Install numpy-1.23:
    - `conda install numpy=1.23`.
+4. Install other dependencies (or `Error: no package named xxx` appears when running some scripts):
+   - `conda install -c conda-forge pygame mujoco=2.3.6 mujoco-python-viewer matplotlib tensorboard opencv wandb`
 4. Install Isaac Gym:
    - Download and install Isaac Gym Preview 4 from https://developer.nvidia.com/isaac-gym.
    - `cd isaacgym/python && pip install -e .`
-   - Run an example with `cd examples && python 1080_balls_of_solitude.py`.
+   - Optional: Run an example with `cd examples && python 1080_balls_of_solitude.py`.
    - Consult `isaacgym/docs/index.html` for troubleshooting.
 6. Install the training code dependencies:
    - Clone this repository.
    - `pip install -e .`
 ### Usage
 #### Train:
-```python scripts/train.py --task=x1_dh_stand --run_name=<run_name> --headless```
-- The trained model will be saved in `/log/<experiment_name>/exported_data/<date_time><run_name>/model_<iteration>.pt`, where `<experiment_name>` is defined in the config file.
+```python humanoid/scripts/train.py --task=x1_dh_stand --run_name=<run_name> --headless```
+- The trained model will be saved in `log/<experiment_name>/exported_data/<date_time><run_name>/model_<iteration>.pt`, where `<experiment_name>` is defined in the config file.
 ![](doc/train.gif)
 
 #### Play:
-```python /scripts/play.py --task=x1_dh_stand --load_run=<date_time><run_name>```
+```python humanoid/scripts/play.py --task=x1_dh_stand --load_run=<date_time><run_name>```
 ![](doc/play.gif)
 #### Generate the JIT Model:
-``` python scripts/export_policy_dh.py --task=x1_dh_stand --load_run=<date_time><run_name>  ```
+``` python humanoid/scripts/export_policy_dh.py --task=x1_dh_stand --load_run=<date_time><run_name>  ```
 - The JIT model will be saved in ``` log/exported_policies/<date_time>```
 
 #### Generate the ONNX Model:
-``` python scripts/export_onnx_dh.py --task=x1_dh_stand --load_run=<date_time>  ```
+``` python humanoid/scripts/export_onnx_dh.py --task=x1_dh_stand --load_run=<date_time>  ```
 - The ONNX model will be saved at ```log/exported_policies/<date_time>```
 
 #### Parameter Descriptions:
@@ -44,14 +46,14 @@ This project is about the reinforcement learning training code used by AgiBot X1
 - resume: Resume training from a checkpoint
 - experiment_name:  Name of the experiment to run or load.
 - run_name: Name of the run.
-- load_run: Name of the run to load when resume=True. If -1: will load the last run.
-- checkpoint: Saved model checkpoint number. If -1: will load the last checkpoint.
+- load_run: Name of the run to load when resume=True. If -1 (by default) will load the last run.
+- checkpoint: Saved model checkpoint number. If -1 (by default) will load the last checkpoint.
 - num_envs: Number of environments to create.
 - seed: Random seed.
 - max_iterations: Maximum number of training iterations.
 
 ### Add New Environments
-1. Create a new folder under the `envs/` directory, and then create a configuration file `<your_env>_config.py` and an environment file `<your_env>_env.py` in the folder. The two files should inherit `LeggedRobotCfg` and `LeggedRobot` respectively.
+1. Create a new folder under the `humanoid/envs/` directory, and then create a configuration file `<your_env>_config.py` and an environment file `<your_env>_env.py` in the folder. The two files should inherit `LeggedRobotCfg` and `LeggedRobot` respectively.
 
 2. Place the URDF, mesh, and MJCF files of the new robot in the `resources/` folder.
 - Configure the URDF path, PD gain, body name, default_joint_angles, experiment_name, etc., for the new robot in `<your_env>_config.py`.
@@ -60,7 +62,7 @@ This project is about the reinforcement learning training code used by AgiBot X1
 ### sim2sim
 Use Mujoco for sim2sim validation:
   ```
-  python scripts/sim2sim.py --task=x1_dh_stand --load_model /path/to/exported_policies/
+  python humanoid/scripts/sim2sim.py --task=x1_dh_stand --load_model /path/to/exported_policies/
   ```
 ![](doc/mujoco.gif)
 ### Usage of Joystick

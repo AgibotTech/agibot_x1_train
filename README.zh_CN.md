@@ -15,46 +15,48 @@
    - `conda install pytorch==1.13.1 torchvision==0.14.1 torchaudio==0.13.1 pytorch-cuda=11.7 -c pytorch -c nvidia`
 3. 安装 numpy-1.23:
    - `conda install numpy=1.23`.
-4. 安装 Isaac Gym:
+4. 安装其他依赖（非必需，但运行部分 scripts 时会报缺少这些依赖）：
+   - `conda install -c conda-forge pygame mujoco=2.3.6 mujoco-python-viewer matplotlib tensorboard opencv wandb`
+5. 安装 Isaac Gym:
    - 下载并安装 Isaac Gym Preview 4  https://developer.nvidia.com/isaac-gym.
    - `cd isaacgym/python && pip install -e .`
-   - Run an example with `cd examples && python 1080_balls_of_solitude.py`.
-   - Consult `isaacgym/docs/index.html` for troubleshooting.
+   - 可选：运行示例 `cd examples && python 1080_balls_of_solitude.py`.
+   - 若安装或运行示例失败，可查阅 `isaacgym/docs/index.html`.
 6. 安装训练代码依赖：
-   - Clone this repository.
+   - 克隆该仓库
    - `pip install -e .`
 
 ### 使用
 #### Train:
-```python scripts/train.py --task=x1_dh_stand --run_name=<run_name> --headless```
-- 训练好的模型会存`/log/<experiment_name>/exported_data/<date_time><run_name>/model_<iteration>.pt` 其中 `<experiment_name>` 在config文件中定义.
+```python humanoid/scripts/train.py --task=x1_dh_stand --run_name=<run_name> --headless```
+- 训练好的模型会存`log/<experiment_name>/exported_data/<date_time><run_name>/model_<iteration>.pt` 其中 `<experiment_name>` 在config文件中定义.
 ![](doc/train.gif)
 
 #### Play:
-```python /scripts/play.py --task=x1_dh_stand --load_run=<date_time><run_name>```
+```python humanoid/scripts/play.py --task=x1_dh_stand --load_run=<date_time><run_name>```
 ![](doc/play.gif)
 
 #### 生成jit模型:
-``` python scripts/export_policy_dh.py --task=x1_dh_stand --load_run=<date_time><run_name>  ```
+``` python humanoid/scripts/export_policy_dh.py --task=x1_dh_stand --load_run=<date_time><run_name>  ```
 - jit模型会存在 ``` log/exported_policies/<date_time>```
 
 #### 生成onnx模型:
-``` python scripts/export_onnx_dh.py --task=x1_dh_stand --load_run=<date_time>  ```
+``` python humanoid/scripts/export_onnx_dh.py --task=x1_dh_stand --load_run=<date_time>  ```
 - onnx模型会存在 ```log/exported_policies/<date_time>```
 
 #### 参数说明：
-- task: Task name
-- resume: Resume training from a checkpoint
-- experiment_name:  Name of the experiment to run or load.
-- run_name: Name of the run.
-- load_run: Name of the run to load when resume=True. If -1: will load the last run.
-- checkpoint: Saved model checkpoint number. If -1: will load the last checkpoint.
-- num_envs: Number of environments to create.
-- seed: Random seed.
-- max_iterations: Maximum number of training iterations.
+- task: 任务名称
+- resume: 从检查点恢复训练
+- experiment_name:  要运行或加载的实验的名称
+- run_name: 运行的名称
+- load_run: resume==True 时要加载的运行的名称。如果为 -1 （默认值），将加载最后一次运行。
+- checkpoint: 保存的模型检查点编号。如果为 -1 （默认值），将加载最后一个检查点。
+- num_envs: 要创建的环境数量
+- seed: 随机种子
+- max_iterations: 最大迭代次数
 
 ### 添加新环境
-1.在 `envs/`目录下创建一个新文件夹，在新文件夹下创建一个配置文件`<your_env>_config.py`和环境文件`<your_env>_env.py`，这两个文件要分别继承`LeggedRobotCfg`和`LeggedRobot`
+1.在 `humanoid/envs/`目录下创建一个新文件夹，在新文件夹下创建一个配置文件`<your_env>_config.py`和环境文件`<your_env>_env.py`，这两个文件要分别继承`LeggedRobotCfg`和`LeggedRobot`
 
 2.将新机器的urdf, mesh, mjcf放到 `resources/`文件夹下
 - 在`<your_env>_config.py`里配置新机器的urdf path，PD gain，body name, default_joint_angles, experiment_name等
@@ -64,7 +66,7 @@
 ### sim2sim
 使用mujoco来进行sim2sim验证：
   ```
-  python scripts/sim2sim.py --task=x1_dh_stand --load_model /path/to/exported_policies/
+  python humanoid/scripts/sim2sim.py --task=x1_dh_stand --load_model /path/to/exported_policies/
   ```
 ![](doc/mujoco.gif)
 
