@@ -610,7 +610,7 @@ class X1DHStandEnv(LeggedRobot):
         with the ground. The speed of the foot is calculated and scaled by the contact conditions.
         """
         contact = self.contact_forces[:, self.feet_indices, 2] > 5.
-        foot_speed_norm = torch.norm(self.rigid_state[:, self.feet_indices, 10:12], dim=2)
+        foot_speed_norm = torch.norm(self.rigid_state[:, self.feet_indices, 7:10], dim=2)
         rew = torch.sqrt(foot_speed_norm)
         rew *= contact
         return torch.sum(rew, dim=1)
