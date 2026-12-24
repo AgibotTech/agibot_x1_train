@@ -31,6 +31,7 @@
 # Copyright (c) 2024, AgiBot Inc. All rights reserved.
 
 import os
+import re
 import copy
 import torch
 import numpy as np
@@ -112,28 +113,29 @@ def parse_sim_params(args, cfg):
 
 
 def get_load_path(root, load_run=-1, checkpoint=-1):
-    try:
-        runs = os.listdir(root)
-        runs.sort()
-        if "exported" in runs:
-            runs.remove("exported")
-        last_run = os.path.join(root, runs[-1])
-    except:
-        raise ValueError("No runs in this directory: " + root)
-    if load_run == -1:
-        load_run = last_run
-    else:
-        load_run = os.path.join(root, load_run)
+    if load_run in (-1, "-1"):
+        try:
+            with os.scandir(root) as entries:
+                runs = [entry.name for entry in entries if entry.is_dir() and entry.name != "exported"]
+        except OSError as exc:
+            raise ValueError(f"No runs in this directory: {root}") from exc
+        if not runs:
+            raise ValueError(f"No runs in this directory: {root}")
+        load_run = max(runs)
 
-    if checkpoint == -1:
-        models = [file for file in os.listdir(load_run) if "model" in file]
-        models.sort(key=lambda m: "{0:0>15}".format(m))
-        model = models[-1]
-    else:
-        model = "model_{}.pt".format(checkpoint)
+    run_dir = os.path.join(root, load_run)
+    if checkpoint != -1:
+        return os.path.join(run_dir, f"model_{checkpoint}.pt")
 
-    load_path = os.path.join(load_run, model)
-    return load_path
+    models = []
+    with os.scandir(run_dir) as entries:
+        for entry in entries:
+            match = re.fullmatch(r"model_([0-9]+)\.pt", entry.name)
+            if match and entry.is_file():
+                models.append((int(match.group(1)), entry.path))
+    if not models:
+        raise ValueError(f"No checkpoints in this directory: {run_dir}")
+    return max(models)[1]
 
 
 def update_cfg_from_args(env_cfg, cfg_train, args):
