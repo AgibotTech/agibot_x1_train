@@ -57,9 +57,9 @@ class Terrain:
         self.env_origins = np.zeros((cfg.num_rows, cfg.num_cols, 3))
         # self.platform is size of platform for some terrain type, like pit, gap, slope
         self.platform = cfg.platform
-        # max_difficulty is based on num_rows
-        # terrain difficulty is from 0 to max
-        self.max_difficulty = (cfg.num_rows-1)/cfg.num_rows
+        # A single curriculum row has difficulty zero. Use a unit divisor so
+        # that row stays at the lower bound and random samples stay finite.
+        self.max_difficulty = (cfg.num_rows - 1) / cfg.num_rows if cfg.num_rows > 1 else 1.0
 
         self.width_per_env_pixels = int(self.env_width / cfg.horizontal_scale)
         self.length_per_env_pixels = int(self.env_length / cfg.horizontal_scale)
