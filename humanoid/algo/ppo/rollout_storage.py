@@ -151,8 +151,11 @@ class RolloutStorage:
 
     def mini_batch_generator(self, num_mini_batches, num_epochs=8):
         batch_size = self.num_envs * self.num_transitions_per_env
-        mini_batch_size = batch_size // num_mini_batches
-        indices = torch.randperm(num_mini_batches*mini_batch_size, requires_grad=False, device=self.device)
+        if not 1 <= num_mini_batches <= batch_size:
+            raise ValueError("num_mini_batches must be between 1 and the rollout size")
+        # Split the entire permutation so the last transitions are not lost.
+        indices = torch.randperm(batch_size, device=self.device)
+        batches = torch.tensor_split(indices, num_mini_batches)
 
         observations = self.observations.flatten(0, 1)
         if self.privileged_observations is not None:
@@ -171,12 +174,7 @@ class RolloutStorage:
             next_proprio_obs = self.next_proprio_obs.flatten(0, 1)
             rewards = self.rewards.flatten(0, 1)
         for epoch in range(num_epochs):
-            for i in range(num_mini_batches):
-
-                start = i*mini_batch_size
-                end = (i+1)*mini_batch_size
-                batch_idx = indices[start:end]
-
+            for batch_idx in batches:
                 obs_batch = observations[batch_idx]
                 critic_observations_batch = critic_observations[batch_idx]
                 actions_batch = actions[batch_idx]
